@@ -1,10 +1,9 @@
-
 import type { NextFunction, Request, Response } from "express";
 import { db } from "../prisma/db.js";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken'
 
-const jwt_secret = process.env.JWT_SECRET!
+
 export async function signupController(req: Request, res: Response) {
 
     const { name, email, username, password, otp } = req.body;
@@ -61,6 +60,10 @@ export async function signupController(req: Request, res: Response) {
 }
 
 export async function loginController(req: Request, res: Response, next: NextFunction) {
+    const JWT_SECRET = process.env.JWT_SECRET
+    if (!JWT_SECRET) {
+        throw new Error("secret is missing")
+    }
     try {
         const { email, password } = req.body;
 
@@ -88,7 +91,7 @@ export async function loginController(req: Request, res: Response, next: NextFun
 
         const token = jwt.sign(
             { userId: user.id },
-            jwt_secret,
+            JWT_SECRET,
             { expiresIn: "15m" }
         );
 

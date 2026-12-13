@@ -1,53 +1,58 @@
 // use prisma-8
-
 enum UserRole {
-    owner
-    admin
-    user
+  owner
+  admin
+  user
 }
 
 model User {
-    id       Int    @id @default(autoincrement())
-    email    String @unique
-    username String
-    name     String
-    password String
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  username     String
+  name         String
+  password     String
+  rootFolderId Int?     @unique @map("root_folder_id")
+  maxStorage   BigInt   @default(5368709120) @map("max_storage")
+  role         UserRole @default(user)
+  deleted      Boolean  @default(false)
 
-    rootFolderId Int?    @unique
-    rootFolder   Folder? @relation("userRootFolder", fields: [rootFolderId], references: [id])
+  createdAt    DateTime @default(now())
 
-    folders Folder[] @relation("UserFolders")
+  rootFolder   Folder?  @relation("userRootFolder", fields: [rootFolderId], references: [id])
 
-    maxStorage BigInt   @default(5368709120)
-    role       UserRole @default(user)
-    deleted    Boolean  @default(false)
+  folders      Folder[] @relation("UserFolders")
 
-    createdAt DateTime @default(now())
+  @@map("users")
 }
 
 model Folder {
-    id   Int    @id @default(autoincrement())
-    name String
+  id             Int      @id @default(autoincrement())
+  name           String
 
-    userId Int
-    user   User @relation("UserFolders", fields: [userId], references: [id])
+  userId         Int      @map("user_id")
+  user           User     @relation("UserFolders", fields: [userId], references: [id])
 
-    parentFolderId Int?
-    parentFolder   Folder?  @relation("FolderHierarchy", fields: [parentFolderId], references: [id])
-    childFolders   Folder[] @relation("FolderHierarchy")   
+  parentFolderId Int?     @map("parent_folder_id")
+  parentFolder   Folder?  @relation("FolderHierarchy", fields: [parentFolderId], references: [id])
+  childFolders   Folder[] @relation("FolderHierarchy")
 
-    rootForUser User? @relation("userRootFolder")
+  rootForUser    User?    @relation("userRootFolder")
 
-    size BigInt @default(0)
+  size           BigInt   @default(0)
 
-    createdAt DateTime @default(now())
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @onUpdate(now()) @map("updated_at")
+
+  @@map("folders")
 }
 
 model Otp {
-    id        Int      @id @default(autoincrement())
-    email     String   @unique
-    otpHash   String
-    expiresAt DateTime
-    createdAt DateTime @default(now())
-    verified  Boolean  @default(false)
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  otpHash   String
+  expiresAt DateTime @map("exprires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  verified  Boolean  @default(false)
+
+  @@map("otp")
 }

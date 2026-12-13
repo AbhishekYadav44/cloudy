@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { sendOtp } from '../utils/sendOtp.js';
-import { db } from '../prisma/db.js';
+import { prisma } from '../prisma/db.js';
 import bcrypt from 'bcrypt'
 
 export async function sendOtpController(req: Request, res: Response) {
@@ -12,7 +12,7 @@ export async function sendOtpController(req: Request, res: Response) {
         });
     }
 
-    const existingUser = await db.orm.public.User.where({ email }).first()
+    const existingUser = await prisma.User.where({ email }).first()
     if (existingUser) {
         return res.json({
             message: "user already exists!"
@@ -36,7 +36,7 @@ export async function verifyOtp(req: Request, res: Response) {
         });
     }
 
-    const otpdata = await db.orm.public.Otp.where({ email }).first() // first returns 1st entry of query like 1st otp 
+    const otpdata = await prisma.Otp.where({ email }).first() // first returns 1st entry of query like 1st otp 
 
     if (!otpdata) {
         return res.json({
@@ -56,7 +56,7 @@ export async function verifyOtp(req: Request, res: Response) {
             message: "otp is not valid try again!"
         })
     }
-    await db.orm.public.Otp.where({ email }).update({
+    await prisma.Otp.where({ email }).update({
         verified: true
     })
 

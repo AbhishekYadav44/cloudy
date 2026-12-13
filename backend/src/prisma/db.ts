@@ -12,3 +12,4 @@ export const db = postgres({
 });
 
 
+export const prisma = db.orm.public;
