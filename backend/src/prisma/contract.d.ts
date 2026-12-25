@@ -23,8 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9e586d6c47eba8cad0ca10567a82b8f5dd0db0c89f72496f5fb092e6cd0db0e0'>;
-export type ExecutionHash = ExecutionHashBase<string>;
+  StorageHashBase<'c0994dfdc55698bfe05860ef353ae0fd1bf916ccade11bc12f5fbcf486407497'>;
+export type ExecutionHash =
+  ExecutionHashBase<'ea95179642783c412082b55ba67a5774cc63e52a11a86058e597f8ef4770f828'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -304,7 +305,7 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
-    readonly User: {
+    readonly users: {
       readonly role: {
         readonly output: 'owner' | 'admin' | 'user';
         readonly input: 'owner' | 'admin' | 'user';
@@ -334,6 +335,7 @@ export namespace Models {
     name: FieldOutputTypes['public']['Folder']['name'];
     parentFolderId: FieldOutputTypes['public']['Folder']['parentFolderId'];
     size: FieldOutputTypes['public']['Folder']['size'];
+    updatedAt: FieldOutputTypes['public']['Folder']['updatedAt'];
     userId: FieldOutputTypes['public']['Folder']['userId'];
     childFolders: public_Folder[];
     parentFolder: public_Folder | null;
@@ -393,9 +395,9 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly Folder: {
+            readonly folders: {
               columns: {
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -419,7 +421,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly parentFolderId: {
+                readonly parent_folder_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
@@ -435,7 +437,15 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly userId: {
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly user_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -446,15 +456,15 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Folder_parentFolderId_idx_66fef1f5';
-                  readonly prefix: 'Folder_parentFolderId_idx';
-                  readonly columns: readonly ['parentFolderId'];
+                  readonly name: 'folders_parent_folder_id_idx_fd954482';
+                  readonly prefix: 'folders_parent_folder_id_idx';
+                  readonly columns: readonly ['parent_folder_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Folder_userId_idx_a489d58a';
-                  readonly prefix: 'Folder_userId_idx';
-                  readonly columns: readonly ['userId'];
+                  readonly name: 'folders_user_id_idx_6c952402';
+                  readonly prefix: 'folders_user_id_idx';
+                  readonly columns: readonly ['user_id'];
                   readonly unique: false;
                 },
               ];
@@ -462,32 +472,32 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Folder';
-                    readonly columns: readonly ['userId'];
+                    readonly tableName: 'folders';
+                    readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Folder';
-                    readonly columns: readonly ['parentFolderId'];
+                    readonly tableName: 'folders';
+                    readonly columns: readonly ['parent_folder_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Folder';
+                    readonly tableName: 'folders';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Otp: {
+            readonly otp: {
               columns: {
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -501,7 +511,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly expiresAt: {
+                readonly expires_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -540,7 +550,7 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly User: {
+            readonly users: {
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
@@ -576,7 +586,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly maxStorage: {
+                readonly max_storage: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
@@ -608,7 +618,7 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly rootFolderId: {
+                readonly root_folder_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
@@ -624,19 +634,19 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['email'] },
-                { readonly columns: readonly ['rootFolderId'] },
+                { readonly columns: readonly ['root_folder_id'] },
               ];
               indexes: readonly [];
               foreignKeys: readonly [
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['rootFolderId'];
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['root_folder_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Folder';
+                    readonly tableName: 'folders';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -659,9 +669,9 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly Folder: { readonly namespace: 'public' & NamespaceId; readonly model: 'Folder' };
-    readonly Otp: { readonly namespace: 'public' & NamespaceId; readonly model: 'Otp' };
-    readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly folders: { readonly namespace: 'public' & NamespaceId; readonly model: 'Folder' };
+    readonly otp: { readonly namespace: 'public' & NamespaceId; readonly model: 'Otp' };
+    readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -692,6 +702,14 @@ type ContractBase = Omit<
               readonly size: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly userId: {
                 readonly nullable: false;
@@ -742,15 +760,16 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Folder';
+              readonly table: 'folders';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
-                readonly parentFolderId: { readonly column: 'parentFolderId' };
+                readonly parentFolderId: { readonly column: 'parent_folder_id' };
                 readonly size: { readonly column: 'size' };
-                readonly userId: { readonly column: 'userId' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -791,12 +810,12 @@ type ContractBase = Omit<
             };
             readonly relations: Record<string, never>;
             readonly storage: {
-              readonly table: 'Otp';
+              readonly table: 'otp';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly email: { readonly column: 'email' };
-                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly expiresAt: { readonly column: 'expires_at' };
                 readonly id: { readonly column: 'id' };
                 readonly otpHash: { readonly column: 'otpHash' };
                 readonly verified: { readonly column: 'verified' };
@@ -876,18 +895,18 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'User';
+              readonly table: 'users';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly deleted: { readonly column: 'deleted' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
-                readonly maxStorage: { readonly column: 'maxStorage' };
+                readonly maxStorage: { readonly column: 'max_storage' };
                 readonly name: { readonly column: 'name' };
                 readonly password: { readonly column: 'password' };
                 readonly role: { readonly column: 'role' };
-                readonly rootFolderId: { readonly column: 'rootFolderId' };
+                readonly rootFolderId: { readonly column: 'root_folder_id' };
                 readonly username: { readonly column: 'username' };
               };
             };
@@ -942,6 +961,25 @@ type ContractBase = Omit<
     };
   };
   readonly extensions: {};
+  readonly execution: {
+    readonly executionHash: ExecutionHash;
+    readonly mutations: {
+      readonly defaults: readonly [
+        {
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'folders';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+      ];
+    };
+  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };

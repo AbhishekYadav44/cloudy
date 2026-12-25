@@ -4,15 +4,15 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "Folder": {
+    "folders": {
       "model": "Folder",
       "namespace": "public"
     },
-    "Otp": {
+    "otp": {
       "model": "Otp",
       "namespace": "public"
     },
-    "User": {
+    "users": {
       "model": "User",
       "namespace": "public"
     }
@@ -78,6 +78,16 @@
                 "type": {
                   "codecId": "pg/int8@1",
                   "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "userId": {
@@ -156,7 +166,7 @@
             "storage": {
               "fields": {
                 "createdAt": {
-                  "column": "createdAt"
+                  "column": "created_at"
                 },
                 "id": {
                   "column": "id"
@@ -165,17 +175,20 @@
                   "column": "name"
                 },
                 "parentFolderId": {
-                  "column": "parentFolderId"
+                  "column": "parent_folder_id"
                 },
                 "size": {
                   "column": "size"
                 },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
                 "userId": {
-                  "column": "userId"
+                  "column": "user_id"
                 }
               },
               "namespaceId": "public",
-              "table": "Folder"
+              "table": "folders"
             }
           },
           "Otp": {
@@ -233,13 +246,13 @@
             "storage": {
               "fields": {
                 "createdAt": {
-                  "column": "createdAt"
+                  "column": "created_at"
                 },
                 "email": {
                   "column": "email"
                 },
                 "expiresAt": {
-                  "column": "expiresAt"
+                  "column": "expires_at"
                 },
                 "id": {
                   "column": "id"
@@ -252,7 +265,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Otp"
+              "table": "otp"
             }
           },
           "User": {
@@ -385,7 +398,7 @@
                   "column": "id"
                 },
                 "maxStorage": {
-                  "column": "maxStorage"
+                  "column": "max_storage"
                 },
                 "name": {
                   "column": "name"
@@ -397,14 +410,14 @@
                   "column": "role"
                 },
                 "rootFolderId": {
-                  "column": "rootFolderId"
+                  "column": "root_folder_id"
                 },
                 "username": {
                   "column": "username"
                 }
               },
               "namespaceId": "public",
-              "table": "User"
+              "table": "users"
             }
           }
         }
@@ -416,9 +429,9 @@
       "public": {
         "entries": {
           "table": {
-            "Folder": {
+            "folders": {
               "columns": {
-                "createdAt": {
+                "created_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
@@ -444,7 +457,7 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "parentFolderId": {
+                "parent_folder_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
@@ -458,7 +471,19 @@
                   },
                   "nullable": false
                 },
-                "userId": {
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "user_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -467,58 +492,58 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Folder_userId_idx_a489d58a"
+                    "name": "folders_user_id_idx_6c952402"
                   },
                   "source": {
                     "columns": [
-                      "userId"
+                      "user_id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Folder"
+                    "tableName": "folders"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "User"
+                    "tableName": "users"
                   }
                 },
                 {
                   "index": {
-                    "name": "Folder_parentFolderId_idx_66fef1f5"
+                    "name": "folders_parent_folder_id_idx_fd954482"
                   },
                   "source": {
                     "columns": [
-                      "parentFolderId"
+                      "parent_folder_id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Folder"
+                    "tableName": "folders"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Folder"
+                    "tableName": "folders"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "parentFolderId"
+                    "parent_folder_id"
                   ],
-                  "name": "Folder_parentFolderId_idx_66fef1f5",
-                  "prefix": "Folder_parentFolderId_idx",
+                  "name": "folders_parent_folder_id_idx_fd954482",
+                  "prefix": "folders_parent_folder_id_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "userId"
+                    "user_id"
                   ],
-                  "name": "Folder_userId_idx_a489d58a",
-                  "prefix": "Folder_userId_idx",
+                  "name": "folders_user_id_idx_6c952402",
+                  "prefix": "folders_user_id_idx",
                   "unique": false
                 }
               ],
@@ -529,9 +554,9 @@
               },
               "uniques": []
             },
-            "Otp": {
+            "otp": {
               "columns": {
-                "createdAt": {
+                "created_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
@@ -548,7 +573,7 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "expiresAt": {
+                "expires_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false,
@@ -595,12 +620,12 @@
                 }
               ]
             },
-            "User": {
+            "users": {
               "checks": [
                 {
                   "expression": "\"role\" IN ('owner', 'admin', 'user')",
-                  "name": "User_role_check_5dabb58e",
-                  "prefix": "User_role_check"
+                  "name": "users_role_check_5dabb58e",
+                  "prefix": "users_role_check"
                 }
               ],
               "columns": {
@@ -639,7 +664,7 @@
                   },
                   "nullable": false
                 },
-                "maxStorage": {
+                "max_storage": {
                   "codecId": "pg/int8@1",
                   "dataType": "pg/int8",
                   "default": {
@@ -673,7 +698,7 @@
                     "plane": "storage"
                   }
                 },
-                "rootFolderId": {
+                "root_folder_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
@@ -688,22 +713,22 @@
                 {
                   "index": {
                     "unique": [
-                      "rootFolderId"
+                      "root_folder_id"
                     ]
                   },
                   "source": {
                     "columns": [
-                      "rootFolderId"
+                      "root_folder_id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "User"
+                    "tableName": "users"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Folder"
+                    "tableName": "folders"
                   }
                 }
               ],
@@ -721,7 +746,7 @@
                 },
                 {
                   "columns": [
-                    "rootFolderId"
+                    "root_folder_id"
                   ]
                 }
               ]
@@ -742,7 +767,28 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9e586d6c47eba8cad0ca10567a82b8f5dd0db0c89f72496f5fb092e6cd0db0e0"
+    "storageHash": "c0994dfdc55698bfe05860ef353ae0fd1bf916ccade11bc12f5fbcf486407497"
+  },
+  "execution": {
+    "executionHash": "ea95179642783c412082b55ba67a5774cc63e52a11a86058e597f8ef4770f828",
+    "mutations": {
+      "defaults": [
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "folders",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
   },
   "capabilities": {
     "postgres": {

@@ -41,7 +41,7 @@ model Folder {
   size           BigInt   @default(0)
 
   createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @onUpdate(now()) @map("updated_at")
+  updatedAt      DateTime @default(now()) @onUpdate(now()) @map("updated_at")
 
   @@map("folders")
 }
@@ -50,7 +50,7 @@ model Otp {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   otpHash   String
-  expiresAt DateTime @map("exprires_at")
+  expiresAt DateTime @map("expires_at")
   createdAt DateTime @default(now()) @map("created_at")
   verified  Boolean  @default(false)
 

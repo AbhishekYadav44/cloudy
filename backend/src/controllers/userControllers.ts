@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from "express";
 import { db } from "../prisma/db.js";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken'
+import { generateAccesToken } from "../utils/jwt.js";
+import { access } from "node:fs";
 
 
 export async function signupController(req: Request, res: Response) {
@@ -35,7 +37,8 @@ export async function signupController(req: Request, res: Response) {
             name: `root${email}`,
             userId: user.id,
             parentFolderId: null
-
+        
+            
         })
 
         await db.orm.public.User.where({ id: user.id }).update({
@@ -60,10 +63,7 @@ export async function signupController(req: Request, res: Response) {
 }
 
 export async function loginController(req: Request, res: Response, next: NextFunction) {
-    const JWT_SECRET = process.env.JWT_SECRET
-    if (!JWT_SECRET) {
-        throw new Error("secret is missing")
-    }
+   
     try {
         const { email, password } = req.body;
 
@@ -88,16 +88,11 @@ export async function loginController(req: Request, res: Response, next: NextFun
                 message: "Invalid email or password!"
             });
         }
-
-        const token = jwt.sign(
-            { userId: user.id },
-            JWT_SECRET,
-            { expiresIn: "15m" }
-        );
-
+       const accessToken = generateAccesToken(user.id);
+    
         return res.status(200).json({
             message: "User logged in successfully!",
-            token
+            accessToken
         });
 
     } catch (e) {
