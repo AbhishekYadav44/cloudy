@@ -142,10 +142,32 @@ export async function refreshTokenController(req: Request, res: Response, next: 
         }
 
         if (storedToken.revokedAt) {
+
+            await db.transaction(async (tx) => {
+
+                await tx.orm.public.RefreshToken
+                    .where({
+                        familyId: storedToken.familyId,
+                        revokedAt: null
+                    })
+                    .update({
+                        revokedAt: new Date()
+                    });
+
+            });
+
+            res.clearCookie("refreshToken", {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "strict",
+                path: "/auth"
+            });
+
             return res.status(401).json({
-                message: "Refresh token has been revoked!"
+                message: "Refresh token reuse detected! Please login again."
             });
         }
+
         if (new Date() >= storedToken.expiresAt) {
             return res.status(401).json({
                 message: "Refresh token has expired!"
@@ -160,7 +182,6 @@ export async function refreshTokenController(req: Request, res: Response, next: 
 
         const expiresAt = getRefreshTokenExpiry();
         await db.transaction(async (tx) => {
-
 
             await tx.orm.public.RefreshToken
                 .where({ id: storedToken.id })
