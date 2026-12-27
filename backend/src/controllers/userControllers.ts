@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import { generateAccesToken } from "../utils/jwt.js";
 import { generateRefreshToken, getRefreshTokenExpiry, hashRefreshToken } from "../utils/refreshToken.js";
 import { randomUUID } from "node:crypto";
+import strict from "node:assert/strict";
 
 
 export async function signupController(req: Request, res: Response) {
@@ -213,6 +214,58 @@ export async function refreshTokenController(req: Request, res: Response, next: 
 
     } catch (e) {
         next(e);
+    }
+
+}
+
+export async function logOutController(req: Request, res: Response) {
+
+    try {
+        const refreshToken = req.cookies.refreshToken;
+
+        const tokenHash = hashRefreshToken(refreshToken);
+
+        if (!refreshToken) {
+            res.clearCookie("refreshToken", {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "strict",
+                path: "/auth"
+            });
+
+            return res.status(200).json({
+                message: "You are logged out successfully!"
+            });
+        }
+
+        const storedToken = await db.orm.public.RefreshToken.where({ tokenHash }).first();
+
+        if (storedToken) {
+            await db.transaction(async (tx) => {
+                await tx.orm.public.RefreshToken
+                    .where({
+                        familyId: storedToken.familyId,
+                        revokedAt: null
+                    })
+                    .update({
+                        revokedAt: new Date()
+                    });
+            });
+        }
+
+        res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            path: "/auth"
+        })
+        return res.status(200).json({
+            message: "you are logged out succesfully!"
+        })
+    } catch (e) {
+        return res.status(500).json({
+            message: "error while log out!"
+        })
     }
 
 }
