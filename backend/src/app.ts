@@ -19,4 +19,6 @@ app.use('/auth' , userRoutes)
 app.use('/otp' , otpRoutes)
 
 
-app.listen(3000);
+app.listen(3000, ()=>{
+  console.log('server started!')
+});

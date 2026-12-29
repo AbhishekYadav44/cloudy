@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken'
 
 function getjwtSecret(){
     const secret = process.env.JWT_SECRET;
+    console.log(secret)
     if(!secret){
         throw new Error("jwt secret is missing")
     }

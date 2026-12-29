@@ -13,6 +13,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
         }
 
         const token = authHeader.split(' ')[1];
+        console.log(token)
         const decoded = verifyAccessToken(token);
         if (
             typeof decoded === "string" ||

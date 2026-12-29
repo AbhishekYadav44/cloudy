@@ -40,6 +40,7 @@ model Folder {
   rootForUser    User?    @relation("userRootFolder")
 
   size           BigInt   @default(0)
+  deleted        Boolean  @default(false)
 
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @default(now()) @onUpdate(now()) @map("updated_at")

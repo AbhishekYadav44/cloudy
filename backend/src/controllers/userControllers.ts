@@ -269,3 +269,4 @@ export async function logOutController(req: Request, res: Response) {
     }
 
 }
+
