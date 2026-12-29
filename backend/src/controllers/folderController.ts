@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { db } from "../prisma/db.js";
+import { dirname } from "node:path";
 
 export async function getFolderController(req: Request, res: Response, next: NextFunction) {
     try {
@@ -70,5 +71,74 @@ export async function getFolderController(req: Request, res: Response, next: Nex
         });
     } catch (error) {
         next(error);
+    }
+}
+
+export async function createDirectory(req: Request, res: Response, next: NextFunction) {
+    try {
+        const userId = req.user?.userId;
+
+        const parentDirId = req.params.parentDirId;
+        const dirName = req.body.name;
+        if (!userId || !parentDirId || typeof dirName !== "string") {
+            return res.status(400).json({
+                message: "Required fields are missing"
+            });
+        }
+
+        const parentFolderId = Number(parentDirId); // because req.params se hame ye string foorm me milta h
+
+        if (!Number.isInteger(parentFolderId) || parentFolderId <= 0) {
+            return res.status(400).json({
+                message: "Invalid parent folder ID"
+            });
+        }
+
+        const folderName = dirName.trim();
+
+
+        const parentFolder = await db.orm.public.Folder
+            .where({
+                id: parentFolderId,
+                userId,
+                deleted: false
+            }).first();
+
+        if (!parentFolder) {
+            return res.status(404).json({
+                message: "Parent folder not found"
+            });
+        }
+
+        const existingDir = await db.orm.public.Folder
+            .where({
+                userId,
+                parentFolderId,
+                name: folderName,
+                deleted: false
+            })
+            .first();
+
+        if (existingDir) {
+            return res.status(409).json({
+                message: "Folder already exists"
+            });
+        }
+
+        const newFolder = await db.orm.public.Folder.create({
+            name: folderName,
+            userId,
+            parentFolderId
+        });
+        return res.status(201).json({
+            message: "Folder created successfully",
+            folder: {
+                ...newFolder,
+                size: newFolder.size.toString()
+            }
+        });
+
+    } catch (err) {
+        next(err);
     }
 }
