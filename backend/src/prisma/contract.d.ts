@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'f200c4e155620067104806d7d04736ee0d06c25d4d1de3b0603a09c630464309'>;
+  StorageHashBase<'f02fdc68da2a245e762c305d14e64ebd46ac8467587d99c4dd3b18b11662b785'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ea95179642783c412082b55ba67a5774cc63e52a11a86058e597f8ef4770f828'>;
+  ExecutionHashBase<'86c8800a6d952aa416d607d8a7a8c19fe3eeff5edb3489e6d317a0766f642dc6'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -329,8 +329,24 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_File = {
+    createdAt: FieldOutputTypes['public']['File']['createdAt'];
+    deleted: FieldOutputTypes['public']['File']['deleted'];
+    id: FieldOutputTypes['public']['File']['id'];
+    mimeType: FieldOutputTypes['public']['File']['mimeType'];
+    name: FieldOutputTypes['public']['File']['name'];
+    parentFolderId: FieldOutputTypes['public']['File']['parentFolderId'];
+    s3Key: FieldOutputTypes['public']['File']['s3Key'];
+    size: FieldOutputTypes['public']['File']['size'];
+    updatedAt: FieldOutputTypes['public']['File']['updatedAt'];
+    userId: FieldOutputTypes['public']['File']['userId'];
+    parentFolder: public_Folder;
+    user: public_User;
+    readonly [RelationKeys]?: 'parentFolder' | 'user';
+  };
   export type public_Folder = {
     createdAt: FieldOutputTypes['public']['Folder']['createdAt'];
+    deleted: FieldOutputTypes['public']['Folder']['deleted'];
     id: FieldOutputTypes['public']['Folder']['id'];
     name: FieldOutputTypes['public']['Folder']['name'];
     parentFolderId: FieldOutputTypes['public']['Folder']['parentFolderId'];
@@ -338,10 +354,11 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Folder']['updatedAt'];
     userId: FieldOutputTypes['public']['Folder']['userId'];
     childFolders: public_Folder[];
+    files: public_File[];
     parentFolder: public_Folder | null;
     rootForUser: public_User | null;
     user: public_User;
-    readonly [RelationKeys]?: 'childFolders' | 'parentFolder' | 'rootForUser' | 'user';
+    readonly [RelationKeys]?: 'childFolders' | 'files' | 'parentFolder' | 'rootForUser' | 'user';
   };
   export type public_Otp = {
     createdAt: FieldOutputTypes['public']['Otp']['createdAt'];
@@ -374,15 +391,17 @@ export namespace Models {
     role: FieldOutputTypes['public']['User']['role'];
     rootFolderId: FieldOutputTypes['public']['User']['rootFolderId'];
     username: FieldOutputTypes['public']['User']['username'];
+    files: public_File[];
     folders: public_Folder[];
     refreshTokens: public_RefreshToken[];
     rootFolder: public_Folder | null;
-    readonly [RelationKeys]?: 'folders' | 'refreshTokens' | 'rootFolder';
+    readonly [RelationKeys]?: 'files' | 'folders' | 'refreshTokens' | 'rootFolder';
   };
 }
 
 export declare const models: {
   public: {
+    File: Models.public_File;
     Folder: Models.public_Folder;
     Otp: Models.public_Otp;
     RefreshToken: Models.public_RefreshToken;
@@ -408,6 +427,124 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly files: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deleted: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly mime_type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly parent_folder_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly s3_key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly size: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['s3_key'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'files_parent_folder_id_idx_fd954482';
+                  readonly prefix: 'files_parent_folder_id_idx';
+                  readonly columns: readonly ['parent_folder_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'files_user_id_idx_6c952402';
+                  readonly prefix: 'files_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'files';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'files';
+                    readonly columns: readonly ['parent_folder_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'folders';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly folders: {
               columns: {
                 readonly created_at: {
@@ -416,6 +553,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deleted: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -766,6 +913,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly files: { readonly namespace: 'public' & NamespaceId; readonly model: 'File' };
     readonly folders: { readonly namespace: 'public' & NamespaceId; readonly model: 'Folder' };
     readonly otp: { readonly namespace: 'public' & NamespaceId; readonly model: 'Otp' };
     readonly refresh_tokens: {
@@ -778,6 +926,97 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly File: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deleted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mimeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly parentFolderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly s3Key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly size: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly parentFolder: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Folder';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['parentFolderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'files';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly deleted: { readonly column: 'deleted' };
+                readonly id: { readonly column: 'id' };
+                readonly mimeType: { readonly column: 'mime_type' };
+                readonly name: { readonly column: 'name' };
+                readonly parentFolderId: { readonly column: 'parent_folder_id' };
+                readonly s3Key: { readonly column: 's3_key' };
+                readonly size: { readonly column: 'size' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly Folder: {
             readonly fields: {
               readonly createdAt: {
@@ -787,6 +1026,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly deleted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -829,6 +1072,14 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['parentFolderId'];
                 };
               };
+              readonly files: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'File' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['parentFolderId'];
+                };
+              };
               readonly parentFolder: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -865,6 +1116,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly deleted: { readonly column: 'deleted' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly parentFolderId: { readonly column: 'parent_folder_id' };
@@ -1039,6 +1291,14 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly files: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'File' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly folders: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1145,6 +1405,18 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'files';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onUpdate: {
             readonly id: 'timestampNow';

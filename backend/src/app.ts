@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 
 import userRoutes from './routes/userRoutes.js'
 import otpRoutes from './routes/otpRoutes.js'
+import folderRoutes from "./routes/folderRoutes.js"
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get('/',(req,res)=>{
 
 app.use('/auth' , userRoutes)
 app.use('/otp' , otpRoutes)
+app.use("/folders",folderRoutes)
 
 
 app.listen(3000, ()=>{

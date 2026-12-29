@@ -22,6 +22,7 @@ model User {
 
   folders       Folder[]       @relation("UserFolders")
   refreshTokens RefreshToken[]
+  files         File[]
 
   @@map("users")
 }
@@ -41,11 +42,32 @@ model Folder {
 
   size           BigInt   @default(0)
   deleted        Boolean  @default(false)
+  files          File[]
 
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @default(now()) @onUpdate(now()) @map("updated_at")
 
   @@map("folders")
+}
+
+model File {
+  id             Int      @id @default(autoincrement())
+  name           String
+  s3Key          String   @unique @map("s3_key")
+  mimeType       String   @map("mime_type")
+  size           BigInt
+  userId         Int      @map("user_id")
+  parentFolderId Int      @map("parent_folder_id")
+  deleted        Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+
+  user           User     @relation(fields: [userId], references: [id])
+  parentFolder   Folder   @relation(fields: [parentFolderId], references: [id])
+
+  @@index([userId])
+  @@index([parentFolderId])
+  @@map("files")
 }
 
 model Otp {
