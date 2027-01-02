@@ -148,7 +148,7 @@ export async function renameDirectory(req: Request, res: Response, next: NextFun
         const userId = req.user?.userId;
         const rawFolderId = req.params.folderId;
         const newName = req.body.newName;
-        console.log(userId , rawFolderId , newName)
+        console.log(userId, rawFolderId, newName)
 
         if (!userId || typeof rawFolderId !== "string" || typeof newName !== "string") {
             return res.status(400).json({
@@ -225,5 +225,106 @@ export async function renameDirectory(req: Request, res: Response, next: NextFun
 
     } catch (e) {
         next(e);
+    }
+}
+
+export async function deleteDirectory(req: Request, res: Response, next: NextFunction) {
+    try {
+        const userId = req.user?.userId;
+        const rawFolderId = req.params.folderId;
+
+        if (!userId || typeof rawFolderId !== "string") {
+            return res.status(400).json({
+                message: "Required fields are missing"
+            });
+        }
+
+        const folderId = Number(rawFolderId);
+
+        if (!Number.isInteger(folderId) || folderId <= 0) {
+            return res.status(400).json({
+                message: "Invalid folder ID"
+            });
+        }
+
+        const folder = await db.orm.public.Folder
+            .where({
+                id: folderId,
+                userId,
+                deleted: false
+            })
+            .first();
+
+        if (!folder) {
+            return res.status(404).json({
+                message: "Folder not found"
+            });
+        }
+
+
+        const user = await db.orm.public.User
+            .where({ id: userId })
+            .first();
+
+        if (user?.rootFolderId === folderId) {
+            return res.status(400).json({
+                message: "Root folder cannot be deleted"
+            });
+        }
+
+        const folderIds: number[] = [];
+
+        await collectFolderIds(folderId, userId, folderIds);
+
+        const result = await db.transaction(async (tx) => {
+
+            const deletedFiles = await tx.orm.public.File
+                .where((f) => f.parentFolderId.in(folderIds))
+                .where({
+                    userId,
+                    deleted: false
+                })
+                .updateAndCount({
+                    deleted: true
+                });
+
+            const deletedFolders = await tx.orm.public.Folder
+                .where((f) => f.id.in(folderIds))
+                .where({
+                    userId,
+                    deleted: false
+                })
+                .updateAndCount({
+                    deleted: true
+                });
+
+            return {
+                deletedFiles,
+                deletedFolders
+            };
+        });
+
+        return res.status(200).json({
+            message: "Folder moved to trash successfully",
+            result
+        });
+
+    } catch (e) {
+        next(e);
+    }
+}
+
+async function collectFolderIds(folderId: number, userId: number, folderIds: number[]) {
+    folderIds.push(folderId);
+    const childFolders = await db.orm.public.Folder
+        .where({
+            parentFolderId: folderId,
+            userId,
+            deleted: false
+        })
+        .all();
+
+    for (const child of childFolders) {
+        await collectFolderIds(child.id, userId, folderIds);
     }
 }
