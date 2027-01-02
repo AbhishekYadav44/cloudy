@@ -142,3 +142,88 @@ export async function createDirectory(req: Request, res: Response, next: NextFun
         next(err);
     }
 }
+
+export async function renameDirectory(req: Request, res: Response, next: NextFunction) {
+    try {
+        const userId = req.user?.userId;
+        const rawFolderId = req.params.folderId;
+        const newName = req.body.newName;
+        console.log(userId , rawFolderId , newName)
+
+        if (!userId || typeof rawFolderId !== "string" || typeof newName !== "string") {
+            return res.status(400).json({
+                message: "Required fields are missing"
+            });
+        }
+
+        const folderId = Number(rawFolderId);
+
+        if (!Number.isInteger(folderId) || folderId <= 0) {
+            return res.status(400).json({
+                message: "Invalid folder ID"
+            });
+        }
+
+        const folderName = newName.trim();
+
+        if (!folderName) {
+            return res.status(400).json({
+                message: "Folder name cannot be empty"
+            });
+        }
+
+        const folder = await db.orm.public.Folder
+            .where({
+                id: folderId,
+                userId,
+                deleted: false
+            })
+            .first();
+
+        if (!folder) {
+            return res.status(404).json({
+                message: "Folder not found"
+            });
+        }
+
+        const existingFolder = await db.orm.public.Folder
+            .where({
+                userId,
+                parentFolderId: folder.parentFolderId,
+                name: folderName,
+                deleted: false
+            })
+            .first();
+
+        if (existingFolder && existingFolder.id !== folderId) {
+            return res.status(409).json({
+                message: "Folder with this name already exists"
+            });
+        }
+
+        const updatedFolder = await db.orm.public.Folder
+            .where({
+                id: folderId,
+                userId,
+                deleted: false
+            })
+            .update({
+                name: folderName
+            });
+
+        console.log(updatedFolder)
+
+
+
+        return res.status(200).json({
+            message: "Folder renamed successfully",
+            folder: {
+                ...updatedFolder,
+                size: updatedFolder!.size.toString()
+            }
+        });
+
+    } catch (e) {
+        next(e);
+    }
+}
