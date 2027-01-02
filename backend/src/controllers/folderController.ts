@@ -1,6 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
 import { db } from "../prisma/db.js";
-import { dirname } from "node:path";
 
 export async function getFolderController(req: Request, res: Response, next: NextFunction) {
     try {
